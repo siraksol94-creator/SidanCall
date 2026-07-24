@@ -2,38 +2,54 @@
 
 React Native + Expo. Android first, iOS later.
 
-## Bootstrap (once)
+## First-time setup
 
-Run this in this folder to scaffold the Expo project:
-
-```bash
-npx create-expo-app@latest . --template blank
+```powershell
+cd c:/Users/LENOVO/Documents/projects/SidanCall/mobile
+npm install
 ```
 
-Then install the extras we'll need:
-
-```bash
-npx expo install @react-navigation/native @react-navigation/native-stack \
-                 react-native-screens react-native-safe-area-context \
-                 expo-secure-store axios
+If Expo complains about version mismatches, run:
+```powershell
+npx expo install --check
 ```
+and accept its suggested updates.
 
-## Dev
+## Run in dev
 
-```bash
-npx expo start
-```
+1. Make sure the backend is running (`cd ../backend && npm run dev`).
+2. Set the API URL for the mobile app to reach it. Two options:
 
-Scan the QR with **Expo Go** on your Android phone. Backend must be running on
-`http://<your-lan-ip>:5400` — set `EXPO_PUBLIC_API_URL` in a `.env` next to
-`app.json` before starting.
+   **On the Android emulator** (10.0.2.2 is the emulator's alias for your PC):
+   ```
+   set EXPO_PUBLIC_API_URL=http://10.0.2.2:5400
+   ```
 
-## Phase 3 files (not yet created)
+   **On a real phone (via Expo Go on Wi-Fi)** — put your PC's LAN IP:
+   ```
+   set EXPO_PUBLIC_API_URL=http://192.168.x.x:5400
+   ```
+   Find your LAN IP with `ipconfig` → look for "IPv4 Address" under your Wi-Fi
+   adapter. The phone and PC must be on the same Wi-Fi.
 
-- `App.js` — nav stack
-- `src/api.js` — axios instance with bearer token
-- `src/screens/OtpScreen.js` — phone → SMS OTP → auto-login
-- `src/screens/HomeScreen.js` — balance + top-up + recent calls
-- `src/screens/DialPadScreen.js` — dial pad + live rate lookup + call button
-- `src/screens/CallScreen.js` — SIP call UI (in-call timer + mute + hangup)
-- `src/sip/` — SIP client wrapper (Phase 4 — react-native-webrtc + jssip)
+3. Start the dev server:
+   ```powershell
+   npx expo start
+   ```
+4. On your phone, install **Expo Go** from Play Store, then scan the QR code
+   printed in the terminal.
+
+## What works now (Phase 3 skeleton)
+
+- **OTP screen** — enter phone → get 6-digit code (dev echoes it on-screen
+  in yellow so no SMS provider needed yet) → verify → JWT saved.
+- **Home screen** — balance card, top-up button (placeholder alert),
+  Make-a-call button, recent calls, recent transactions.
+- **Dial pad** — as you type, the backend `/rates/lookup` fires and shows
+  the destination country + per-minute price. Call button placeholder.
+
+## What's next
+
+- **Phase 2** — Lenco top-up (real Airtel/MTN Money payments)
+- **Phase 4** — wire the SIP client (`react-native-webrtc` + `jssip`)
+  through Asterisk to Voxbeam. Real voice calls.
