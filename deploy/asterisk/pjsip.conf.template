@@ -1,0 +1,97 @@
+;
+; SidanCall — pjsip.conf
+;
+; Two sides:
+;   1) TRUNK to Voxbeam — this Asterisk registers OUTBOUND with Voxbeam so it
+;      can send calls to the real phone network.
+;   2) ENDPOINTS for our mobile-app users — each user gets a SIP account here
+;      that they log into from the app.
+;
+; The mobile app dials any number → Asterisk's dialplan (extensions.conf) sends
+; the call OUT via the Voxbeam trunk. Voxbeam terminates it to the recipient's
+; phone (in Eritrea, Zambia, wherever).
+;
+
+[global]
+type=global
+user_agent=SidanCall/1.0
+
+; Bind SIP to a non-default port. The install script substitutes this.
+[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0:__SIP_PORT__
+
+[transport-tcp]
+type=transport
+protocol=tcp
+bind=0.0.0.0:__SIP_PORT__
+
+;;===================================================================
+;; VOXBEAM TRUNK — replace YOUR_* with Voxbeam credentials
+;;===================================================================
+
+[voxbeam-auth]
+type=auth
+auth_type=userpass
+username=YOUR_VOXBEAM_USERNAME
+password=YOUR_VOXBEAM_PASSWORD
+
+[voxbeam-aor]
+type=aor
+contact=sip:sip.voxbeam.com
+
+[voxbeam-endpoint]
+type=endpoint
+context=from-voxbeam
+disallow=all
+allow=alaw
+allow=ulaw
+outbound_auth=voxbeam-auth
+aors=voxbeam-aor
+from_user=YOUR_VOXBEAM_USERNAME
+from_domain=sip.voxbeam.com
+
+[voxbeam-identify]
+type=identify
+endpoint=voxbeam-endpoint
+match=sip.voxbeam.com
+
+[voxbeam-registration]
+type=registration
+outbound_auth=voxbeam-auth
+server_uri=sip:sip.voxbeam.com
+client_uri=sip:YOUR_VOXBEAM_USERNAME@sip.voxbeam.com
+retry_interval=60
+
+;;===================================================================
+;; USERS — add one endpoint per mobile-app user.
+;; The Node backend will (Phase 4) provision these programmatically via
+;; the pjsip realtime interface, but for the FIRST test call you can add
+;; one hand-crafted user here:
+;;===================================================================
+
+; ---- SAMPLE USER (uncomment + change) ----
+;
+; [1001-auth]
+; type=auth
+; auth_type=userpass
+; username=1001
+; password=CHANGE-ME-STRONG-RANDOM-PASSWORD
+;
+; [1001-aor]
+; type=aor
+; max_contacts=2
+; remove_existing=yes
+; qualify_frequency=60
+;
+; [1001]
+; type=endpoint
+; context=from-user
+; disallow=all
+; allow=opus
+; allow=alaw
+; allow=ulaw
+; auth=1001-auth
+; aors=1001-aor
+; direct_media=no

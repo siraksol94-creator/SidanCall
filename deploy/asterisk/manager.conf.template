@@ -1,0 +1,23 @@
+;
+; SidanCall — manager.conf (AMI)
+;
+; The Asterisk Manager Interface is how our Node backend talks to Asterisk:
+;   - provision new users (add pjsip endpoints when someone signs up)
+;   - listen for CDR events (call started, answered, hung up) so we can bill
+;   - originate calls from the backend if needed
+;
+; SECURITY: bound to 127.0.0.1 only. The backend runs on the same VPS and
+; connects over localhost. Never expose port 5038 to the internet.
+;
+
+[general]
+enabled = yes
+port = 5038
+bindaddr = 127.0.0.1
+
+[sidancall-backend]
+secret = CHANGE-ME-TO-A-LONG-RANDOM-STRING
+deny = 0.0.0.0/0.0.0.0
+permit = 127.0.0.1/255.255.255.255
+read = system,call,log,verbose,command,agent,user,config,dtmf,reporting,cdr,dialplan
+write = system,call,log,verbose,command,agent,user,config,dtmf,reporting,cdr,dialplan

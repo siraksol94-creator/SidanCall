@@ -1,0 +1,41 @@
+;
+; SidanCall — extensions.conf (dialplan)
+;
+; Two contexts:
+;   from-user     — a call arriving FROM a mobile-app user. Route it OUT
+;                    via the Voxbeam trunk.
+;   from-voxbeam  — a call arriving FROM Voxbeam (inbound). Not used yet
+;                    (Phase 4 adds inbound-call routing to a user).
+;
+
+[general]
+static=yes
+writeprotect=no
+clearglobalvars=no
+
+[globals]
+
+; --------------------------------------------------------------------
+; from-user — the mobile app dials any number, we prefix + and send it
+;             through Voxbeam. Very simple to start.
+; --------------------------------------------------------------------
+[from-user]
+; Any number the user dials. ${EXTEN} = the dialed digits.
+exten => _X.,1,NoOp(SidanCall outbound: ${CALLERID(num)} -> ${EXTEN})
+ same => n,Set(CALLERID(num)=SidanCall)
+ same => n,Dial(PJSIP/${EXTEN}@voxbeam-endpoint,60)
+ same => n,Hangup()
+
+; Emergency numbers refused (safety — no 112 / 911 pretence).
+exten => 112,1,Playback(ss-noservice)
+ same => n,Hangup()
+exten => 911,1,Playback(ss-noservice)
+ same => n,Hangup()
+
+; --------------------------------------------------------------------
+; from-voxbeam — inbound-call handler. Off in the MVP; Voxbeam DIDs are
+; a Phase 4b feature. For now just reject.
+; --------------------------------------------------------------------
+[from-voxbeam]
+exten => _X.,1,NoOp(SidanCall inbound: ${CALLERID(num)} -> ${EXTEN})
+ same => n,Hangup()

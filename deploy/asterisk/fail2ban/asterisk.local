@@ -1,0 +1,16 @@
+# SidanCall — fail2ban jail for Asterisk brute-force attempts.
+# VoIP servers are scanned constantly on port 5060 (and even on non-default
+# ports like our 6060). This bans any IP that fails SIP auth 5 times in
+# 10 minutes for 24 hours.
+#
+# Log path assumes stock Asterisk logging under /var/log/asterisk/messages.
+
+[asterisk]
+enabled  = true
+filter   = asterisk
+banaction = ufw
+port     = 5060,6060,5061,6061
+logpath  = /var/log/asterisk/messages
+maxretry = 5
+findtime = 600
+bantime  = 86400
