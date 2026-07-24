@@ -1,0 +1,28 @@
+node_modules/
+*.log
+.DS_Store
+
+# env / secrets
+.env
+.env.local
+*.pem
+*.key
+
+# databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# builds
+dist/
+build/
+.expo/
+.expo-shared/
+android/app/build/
+android/.gradle/
+
+# IDE
+.vscode/
+.idea/
+*.swp
